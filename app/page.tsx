@@ -2,19 +2,35 @@
 import { BookOpenCheck } from "lucide-react";
 import Card from "@/components/Card";
 import { useState } from "react";
+import { toast } from "sonner";
+
 export default function Home() {
   const [email, setEmail] = useState<string>("");
   const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
 
-  const handleSubscribe =  () => {
+  const handleSubscribe = () => {
     fetch("/api/subscribe", {
       method: "POST",
       body: JSON.stringify({
         email,
       }),
-    });
-  }
-  
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.error) {
+          toast.error(data.error);
+        } else {
+          toast.success("订阅成功");
+        }
+      })
+      .catch(() => {
+        toast.error("订阅失败");
+      })
+      .finally(() => {
+        setEmail("");
+      });
+  };
+
   //   try {
   //     const response = await fetch("/api/subscribe", {
   //       method: "POST",
@@ -25,7 +41,7 @@ export default function Home() {
   //         email,
   //       }),
   //     });
-      
+
   //     if (response.ok) {
   //       setIsSubscribed(true);
   //     } else {
