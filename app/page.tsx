@@ -7,50 +7,42 @@ import { toast } from "sonner";
 export default function Home() {
   const [email, setEmail] = useState<string>("");
   const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
-
-  const handleSubscribe = () => {
-    fetch("/api/subscribe", {
-      method: "POST",
-      body: JSON.stringify({
-        email,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.error) {
-          toast.error(data.error);
-        } else {
-          toast.success("订阅成功");
-        }
-      })
-      .catch(() => {
-        toast.error("订阅失败");
-      })
-      .finally(() => {
-        setEmail("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  function Spinner() {
+    return (
+      <span className="inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
+    );
+  }
+  const handleSubscribe = async () => {
+    if (!email) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+        }),
       });
+      const response = await res.json();
+      if (response.error) {
+        toast.error(response.error);
+      } else {
+        toast.success("订阅成功");
+      }
+      setIsLoading(false);
+      setEmail("");
+    } catch (error) {
+      console.error("请求错误:", error);
+      toast.error("订阅失败");
+      setIsLoading(false);
+    }
   };
 
-  //   try {
-  //     const response = await fetch("/api/subscribe", {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify({
-  //         email,
-  //       }),
-  //     });
-
-  //     if (response.ok) {
-  //       setIsSubscribed(true);
-  //     } else {
-  //       console.error("订阅失败:", response.status, response.statusText);
-  //     }
-  //   } catch (error) {
-  //     console.error("请求错误:", error);
-  //   }
-  // };
   return (
     <div className="min-h-screen bg-white">
       {/* header */}
@@ -90,7 +82,7 @@ export default function Home() {
             onClick={handleSubscribe}
             className="bg-black text-white px-6 py-3 rounded-lg hover:bg-blue-500 transition-colors"
           >
-            Subscribe
+            Subscribe {isLoading && Spinner()}
           </button>
         </div>
         {/* cards */}
